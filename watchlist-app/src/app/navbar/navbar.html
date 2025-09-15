@@ -1,0 +1,114 @@
+
+<!--<mat-toolbar class="navbar-toolbar">
+  <span class="navbar-brand" routerLink="/app/dashboard">Watchlist Pro</span>-->
+
+  <!-- Navigation Links for Logged-In Users -->
+  <!--<div class="nav-links" *ngIf="isLoggedIn">
+    <a mat-button routerLink="/app/dashboard" routerLinkActive="active-link">Dashboard</a>
+    <a mat-button routerLink="/app/watchlist" routerLinkActive="active-link">My Watchlist</a>
+  </div>-->
+
+  <!-- Search Bar -->
+  <!--<div class="search-container">
+    <mat-form-field class="search-field" appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" [matMenuTriggerFor]="searchMenu" autocomplete="off" placeholder="Search movies, shows...">
+    </mat-form-field>
+  </div>-->
+
+  <!-- User Actions -->
+  <!--<div class="user-actions">-->
+    <!-- Actions for Authenticated Users -->
+    <!--<ng-container *ngIf="isLoggedIn">
+      <button mat-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+        <span>{{ username | titlecase }}</span>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </ng-container>-->
+
+    <!-- Actions for Guest Users -->
+    <!--<ng-container *ngIf="!isLoggedIn">
+      <a mat-button routerLink="/login">Login</a>
+      <a mat-flat-button color="primary" routerLink="/signup">Sign Up</a>
+    </ng-container>
+  </div>
+</mat-toolbar>-->
+
+<!-- Search Results Dropdown -->
+<!--<mat-menu #searchMenu="matMenu" class="search-results-menu">
+  <div (click)="$event.stopPropagation()">
+    <div *ngIf="isSearchLoading" class="spinner-container">
+      <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+    </div>
+    <mat-list *ngIf="!isSearchLoading">
+      <mat-list-item *ngFor="let result of searchResults" class="search-result-item">
+        <span class="result-title">{{ result.title }} ({{ result.releaseYear }})</span>
+        <button mat-icon-button (click)="addToWatchlist(result)" title="Add to watchlist">
+          <mat-icon>add</mat-icon>
+        </button>
+      </mat-list-item>
+      <mat-list-item *ngIf="searchResults.length === 0 && searchControl.value && searchControl.value.length > 1">
+        <span>No results found.</span>
+      </mat-list-item>
+    </mat-list>
+  </div>
+</mat-menu>-->
+
+
+
+<mat-toolbar class="navbar-toolbar">
+  <span class="navbar-brand" routerLink="/app/dashboard">Watchlist Pro</span>
+
+  <!-- NEW AND CORRECTED CODE -->
+  <div class="nav-links" [style.visibility]="isLoggedIn ? 'visible' : 'hidden'">
+    <a mat-button class="nav-button" routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+    <a mat-button class="nav-button" routerLink="/watchlist" routerLinkActive="active-link">My Watchlist</a>
+  </div>
+
+  <div class="search-container">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" [matMenuTriggerFor]="searchMenu" autocomplete="off" placeholder="Search movies, TV shows...">
+  </div>
+
+  <div class="user-actions">
+    <ng-container *ngIf="isLoggedIn">
+      <button mat-button class="user-menu-button">
+        <mat-icon>person_outline</mat-icon>
+        <span>{{ username | titlecase }}</span>
+      </button>
+      <button mat-icon-button (click)="logout()" title="Logout">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="!isLoggedIn">
+      <a mat-flat-button (click)="openAuthDialog('login')" class="nav-button">Login</a>
+      <a mat-flat-button color="primary" (click)="openAuthDialog('signup')">Sign Up</a>
+    </ng-container>
+  </div>
+  <!--Search Results Dropdown-->
+  <mat-menu #searchMenu="matMenu" class="search-results-panel" >
+    <div (click)="$event.stopPropagation()">
+      <div *ngIf="isSearchLoading" class="spinner-container">
+        <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+      </div>
+      <mat-list *ngIf="!isSearchLoading">
+        <mat-list-item *ngFor="let result of searchResults" class="search-result-item">
+          <span class="result-title">{{ result.title }} ({{ result.releaseYear }})</span>
+          <span class="flex-spacer"></span>
+          <button mat-icon-button (click)="addToWatchlist(result)" title="Add to watchlist">
+            <mat-icon>add</mat-icon>
+          </button>
+        </mat-list-item>
+        <mat-list-item *ngIf="searchResults.length === 0 && searchControl.value && searchControl.value.length > 1">
+          <span>No results found.</span>
+        </mat-list-item>
+      </mat-list>
+    </div>
+    <!--</mat-toolbar>-->

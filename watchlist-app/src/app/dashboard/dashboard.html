@@ -1,0 +1,88 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h1>{{ username | titlecase}}'s Dashboard</h1>
+      <p class="subtitle">Welcome back! Here's your watchlist overview.</p>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  <div *ngIf="!isLoading && summaryData" class="dashboard-content">
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Total Items</mat-card-title>
+          <mat-icon>list_alt</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="stat-number">{{ summaryData.totalItems }}</p>
+          <p class="stat-subtitle">Items in your watchlist</p>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Favorite Items</mat-card-title>
+          <mat-icon>favorite_border</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="stat-number">{{ summaryData.favoriteItems }}</p>
+          <p class="stat-subtitle">Items marked as favorite</p>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Completed</mat-card-title>
+          <mat-icon>check_circle_outline</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="stat-number">{{ summaryData.completedItems }}</p>
+          <p class="stat-subtitle">Finished watching</p>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="summary-card">
+        <mat-card-header>
+          <mat-card-title>Favorite Genre</mat-card-title>
+          <mat-icon>theater_comedy</mat-icon>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="stat-number">{{ summaryData.favoriteGenre || 'N/A' }}</p>
+          <p class="stat-subtitle">Your most watched genre</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Progress Card -->
+    <mat-card class="progress-card">
+      <mat-card-title>Watching Progress</mat-card-title>
+      <mat-card-content>
+        <div class="progress-item">
+          <div class="progress-label">
+            <span>Completed</span>
+            <span>{{ summaryData.completedItems }} items</span>
+          </div>
+          <mat-progress-bar color="primary" mode="determinate" [value]="getCompletedPercentage()"></mat-progress-bar>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label">
+            <span>Pending</span>
+            <span>{{ summaryData.pendingItems }} items</span>
+          </div>
+          <mat-progress-bar color="primary" mode="determinate" [value]="getPendingPercentage()"></mat-progress-bar>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Discovery Carousels -->
+    <div class="carousels-container">
+      <app-content-carousel *ngFor="let carousel of discoveryCarousels"
+                            [title]="carousel.title"
+                            [items]="carousel.items"
+                            [showAddButton]="true"
+                            (cardClick)="openDetailsDialog($event)"></app-content-carousel>
+    </div>
+  </div>
+</div>

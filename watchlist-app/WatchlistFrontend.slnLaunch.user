@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "WatchlistFrontend.esproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "..\\..\\..\\WatchlistRebuild\\Assessment1\\ListWatch\\ListWatch.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -51,19 +51,12 @@ namespace ListWatch.Controllers
         public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
         {
             var user = await _db.Users
-                .Include(u => u.RefreshTokens)
-                .FirstOrDefaultAsync(u =>
-                    u.Username == dto.UsernameOrEmail || u.Email == dto.UsernameOrEmail);
+                .FirstOrDefaultAsync(u => u.Username == dto.UsernameOrEmail || u.Email == dto.UsernameOrEmail);
 
-            if (user == null) return Unauthorized("Invalid credentials.");
+            if (user == null || !_passwords.Verify(user, dto.Password, user.PasswordHash))
+                return Unauthorized("Invalid credentials.");
 
-            if (!_passwords.Verify(user, dto.Password, user.PasswordHash))
-                return Unauthorized("Invalid credentials.pass");
-
-            // Reuse the newest active refresh token if you prefer (optional)
-            var active = user.RefreshTokens.LastOrDefault(rt => rt.IsActive);
-
-            var auth = await _tokens.BuildAuthResponseAsync(user, active);
+            var auth = await _tokens.BuildAuthResponseAsync(user);
             return Ok(auth);
         }
 
@@ -75,18 +68,10 @@ namespace ListWatch.Controllers
                 .Include(r => r.User)
                 .FirstOrDefaultAsync(r => r.Token == dto.RefreshToken);
 
-            if (rt == null || !rt.IsActive) return Unauthorized("Invalid refresh token.");
+            if (rt == null || !rt.IsActive)
+                return Unauthorized("Invalid refresh token.");
 
-            // Rotate refresh token (best practice)
-            rt.Revoked = DateTime.UtcNow;
-            var newRt = _tokens.CreateRefreshToken(out _);
-            newRt.UserId = rt.UserId;
-            rt.ReplacedByToken = newRt.Token;
-
-            _db.RefreshTokens.Add(newRt);
-            await _db.SaveChangesAsync();
-
-            var resp = await _tokens.BuildAuthResponseAsync(rt.User, newRt);
+            var resp = await _tokens.BuildAuthResponseAsync(rt.User);
             return Ok(resp);
         }
 
@@ -95,10 +80,11 @@ namespace ListWatch.Controllers
         public async Task<IActionResult> Logout([FromBody] RefreshRequestDto dto)
         {
             var rt = await _db.RefreshTokens.FirstOrDefaultAsync(r => r.Token == dto.RefreshToken);
-            if (rt == null) return NotFound();
-
-            rt.Revoked = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
+            if (rt != null)
+            {
+                rt.Revoked = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+            }
             return NoContent();
         }
     }

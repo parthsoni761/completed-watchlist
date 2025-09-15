@@ -1,0 +1,124 @@
+/* src/app/auth/auth-dialog/auth-dialog.component.css */
+
+.dialog-container {
+  padding: 16px 24px 24px 24px;
+  background-color:black;
+}
+
+.dialog-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+  .dialog-header h2 {
+    font-size: 1.6em;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--foreground);
+  }
+
+  .dialog-header .subtitle {
+    color: var(--muted-foreground);
+    font-size: 1em;
+    line-height: 1.5;
+    max-width: 350px;
+    margin: auto;
+  }
+
+.tab-container {
+  display: flex;
+  background-color: var(--accent);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background-color: transparent;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-size: 0.9em;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+  .tab-button.active {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+mat-dialog-content {
+  padding: 0 !important;
+  max-height: 60vh;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-label {
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  margin-bottom: -8px;
+  text-transform: uppercase;
+}
+
+.auth-form input.mat-mdc-input-element {
+  background-color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 48px;
+  color: var(--foreground);
+}
+
+.submit-button {
+  height: 48px !important;
+  border-radius: 8px !important;
+  font-size: 1em !important;
+  font-weight: 600 !important;
+  margin-top: 8px !important;
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+mat-dialog-actions {
+  padding: 0 !important;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+  padding: 24px 0 0 0;
+  transition: color 0.2s;
+}
+
+  .back-button:hover {
+    color: var(--foreground);
+  }
+
+.error-message {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #cf667920; /* Destructive color with transparency */
+  color: var(--destructive);
+  border: 1px solid var(--destructive);
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+}

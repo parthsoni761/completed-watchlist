@@ -1,0 +1,61 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2>Welcome to WatchList Pro</h2>
+    <p class="subtitle">
+      Sign in to your account or create a new one to start tracking your entertainment
+    </p>
+  </div>
+
+  <div class="tab-container">
+    <button class="tab-button" [class.active]="activeTab === 'login'" (click)="setActiveTab('login')">
+      Login
+    </button>
+    <button class="tab-button" [class.active]="activeTab === 'register'" (click)="setActiveTab('register')">
+      Register
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <!-- LOGIN FORM -->
+    <form class="auth-form" *ngIf="activeTab === 'login'" (ngSubmit)="onLoginSubmit()">
+      <label class="form-label">Email</label>
+      <input matInput placeholder="Enter your email" [(ngModel)]="loginModel.usernameOrEmail" name="loginEmail" required>
+
+      <label class="form-label">Password</label>
+      <input matInput type="password" placeholder="Enter your password" [(ngModel)]="loginModel.password" name="loginPass" required>
+
+      <button mat-flat-button color="primary" type="submit" class="submit-button">Sign In</button>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form class="auth-form" *ngIf="activeTab === 'register'" (ngSubmit)="onSignupSubmit()">
+      <label class="form-label">First Name</label>
+      <input matInput placeholder="Enter your full name" [(ngModel)]="signupModel.fName" name="fname" required>
+
+      <label class="form-label">Last Name</label>
+      <input matInput placeholder="Enter your last name" [(ngModel)]="signupModel.lName" name="lname" required>
+
+      <label class="form-label">Username</label>
+      <input matInput placeholder="Create a username" [(ngModel)]="signupModel.username" name="username" required>
+
+      <label class="form-label">EMAIL</label>
+      <input matInput type="email" placeholder="Enter your email" [(ngModel)]="signupModel.email" name="email" required>
+
+      <label class="form-label">PASSWORD</label>
+      <input matInput type="password" placeholder="Create a password" [(ngModel)]="signupModel.password" name="password" required>
+
+      <button mat-flat-button color="primary" type="submit" class="submit-button">Create Account</button>
+    </form>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button class="back-button" mat-dialog-close>
+      <mat-icon>arrow_back</mat-icon>
+      <span>Back to Home</span>
+    </button>
+  </mat-dialog-actions>
+</div>

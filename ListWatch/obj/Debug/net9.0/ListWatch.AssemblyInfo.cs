@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ListWatch")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4a62de8222bc6ff7f14f81ab1ff9211cfb087fbd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dc12588083896da4b6fe6de41e32af9d5569ed09")]
 [assembly: System.Reflection.AssemblyProductAttribute("ListWatch")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ListWatch")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

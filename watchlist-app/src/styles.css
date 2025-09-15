@@ -1,0 +1,126 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+/* 
+  The EXACT color palette from your Figma Design Screenshot
+*/
+:root {
+  --background: #101010; /* Main page background */
+  --foreground: #f5f5f5; /* Primary text color (off-white) */
+  --card: #1c1c1c; /* Card background color */
+  --popover: #2c2c2c; /* Popups, menus */
+  --primary: #ffffff; /* Primary interactive elements (e.g., active button background) */
+  --primary-foreground: #000000; /* Text on primary elements */
+  --muted: #333333; /* Subtle accents, borders */
+  --muted-foreground: #a0a0a0; /* Subtitles and helper text */
+  --accent: #2c2c2c; /* Search bar, hover states */
+  --border: #2c2c2c; /* Borders for cards */
+  --ring: #f5f5f5; /* Focus rings */
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* === Global Angular Material Overrides for the "Watchlist Pro" Theme === */
+
+/* Cards */
+.mat-mdc-card {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important; /* Rounded corners like the design */
+}
+
+/* Buttons */
+.mat-mdc-flat-button.mat-primary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-radius: 8px !important;
+}
+
+.mat-mdc-button {
+  font-weight: 600 !important;
+}
+
+/* Progress Bar - This is key for the correct color */
+.mat-mdc-progress-bar .mdc-linear-progress__bar-inner {
+  border-color: var(--primary) !important; /* Makes the bar white */
+}
+
+.mat-mdc-progress-bar .mdc-linear-progress__buffer {
+  background-color: var(--accent) !important;
+}
+
+
+
+/* Add this class at the end of your global styles.css */
+.auth-dialog-backdrop {
+  backdrop-filter: blur(8px) !important;
+  background-color: rgba(0, 0, 0, 0.6) !important;
+}
+
+
+/*
+  Styles for the search results panel to match the Figma design.
+  This must be in the global stylesheet.
+*/
+.search-results-panel {
+  /* This locks the width to the search input */
+  max-width: var(--mat-menu-panel-min-width) !important;
+  min-width: var(--mat-menu-panel-min-width) !important;
+  margin-top: 12px !important;
+  border-radius: 12px !important;
+  /* The exact color scheme from your screenshot */
+  background-color: #ffffff !important;
+  border: 1px solid #e0e0e0;
+}
+
+  /* Style the menu content area */
+  .search-results-panel .mat-mdc-menu-content {
+    padding: 8px 0 !important;
+  }
+
+  /* Style each search result item */
+  .search-results-panel .search-result-item {
+    color: #1c1c1c !important;
+    font-weight: 500;
+    display: flex !important; /* Enable flexbox for alignment */
+    justify-content: space-between;
+    align-items: center;
+  }
+
+    /* Style on hover */
+    .search-results-panel .search-result-item:hover {
+      background-color: #f5f5f5 !important;
+    }
+
+  .search-results-panel .flex-spacer {
+    flex-grow: 1; /* This pushes the add button to the far right */
+  }
+
+  /* Style the add button and icon */
+  .search-results-panel .add-button {
+    color: #1c1c1c !important;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+  }
+
+  /* Spinner and No Results styling */
+  .search-results-panel .spinner-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .search-results-panel .no-results-item {
+    padding: 12px 16px;
+    color: #757575;
+    font-style: italic;
+    text-align: center;
+  }

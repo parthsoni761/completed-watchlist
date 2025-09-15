@@ -1,0 +1,23 @@
+<mat-card class="item-card" [title]="item.title" (click)="cardClick.emit()">
+  <img mat-card-image [src]="item.posterUrl" [alt]="item.title" class="card-poster">
+  <div class="card-overlay">
+    <div class="card-content">
+      <h3 class="card-title">{{ item.title }}</h3>
+      <div class="card-details">
+        <span>{{ item.releaseYear }}</span>
+        <span class="dot-separator" *ngIf="item.releaseYear && item.rating > 0">•</span>
+        <span *ngIf="item.rating > 0" class="card-rating">
+          <mat-icon>star</mat-icon> {{ item.rating?.toFixed(1) }}
+        </span>
+      </div>
+    </div>
+    <button *ngIf="showAddButton"
+            mat-icon-button
+            class="add-button"
+            aria-label="Add to Watchlist"
+            title="Add to Watchlist"
+            (click)="addToWatchlist($event)">
+      <mat-icon>add_circle_outline</mat-icon>
+    </button>
+  </div>
+</mat-card>

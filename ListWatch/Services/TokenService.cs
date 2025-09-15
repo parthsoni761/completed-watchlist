@@ -2,12 +2,10 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using ListWatch.Data;
 using ListWatch.DTOs;
 using ListWatch.Models;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using ListWatch.Data;
 
 namespace ListWatch.Services
 {
@@ -22,10 +20,26 @@ namespace ListWatch.Services
             _config = config;
         }
 
-        public string CreateAccessToken(User user, out DateTime expiresAtUtc)
+        public async Task<AuthResponseDto> BuildAuthResponseAsync(User user)
         {
-            var issuer = _config["Jwt:Issuer"]!;
-            var audience = _config["Jwt:Audience"]!;
+            var accessToken = CreateAccessToken(user, out var accessExp);
+            var refreshToken = CreateRefreshToken(out var refreshExp);
+
+            refreshToken.UserId = user.Id;
+            _db.RefreshTokens.Add(refreshToken);
+            await _db.SaveChangesAsync();
+
+            return new AuthResponseDto
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken.Token,
+                AccessTokenExpiresAtUtc = accessExp,
+                RefreshTokenExpiresAtUtc = refreshExp
+            };
+        }
+
+        private string CreateAccessToken(User user, out DateTime expiresAtUtc)
+        {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
             var minutes = int.Parse(_config["Jwt:AccessTokenMinutes"] ?? "15");
 
@@ -33,16 +47,15 @@ namespace ListWatch.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
+                new Claim(JwtRegisteredClaimNames.GivenName,user.FName)
             };
 
             expiresAtUtc = DateTime.UtcNow.AddMinutes(minutes);
 
             var token = new JwtSecurityToken(
-                issuer: issuer,
-                audience: audience,
+                issuer: _config["Jwt:Issuer"],
+                audience: _config["Jwt:Audience"],
                 claims: claims,
-                notBefore: DateTime.UtcNow,
                 expires: expiresAtUtc,
                 signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
             );
@@ -50,42 +63,17 @@ namespace ListWatch.Services
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public RefreshToken CreateRefreshToken(out DateTime expiresAtUtc)
+        private RefreshToken CreateRefreshToken(out DateTime expiresAtUtc)
         {
-            var days = int.Parse(_config["Jwt:RefreshTokenDays"] ?? "1");
+            var days = int.Parse(_config["Jwt:RefreshTokenDays"] ?? "7");
             expiresAtUtc = DateTime.UtcNow.AddDays(days);
 
             var tokenBytes = RandomNumberGenerator.GetBytes(64);
             return new RefreshToken
             {
                 Token = Convert.ToBase64String(tokenBytes),
-                Expires = expiresAtUtc
-            };
-        }
-
-        public async Task<AuthResponseDto> BuildAuthResponseAsync(User user, RefreshToken? reuseActive = null)
-        {
-            var access = CreateAccessToken(user, out var accessExp);
-
-            RefreshToken refreshEntity;
-            if (reuseActive != null && reuseActive.IsActive)
-            {
-                refreshEntity = reuseActive;
-            }
-            else
-            {
-                refreshEntity = CreateRefreshToken(out var refreshExp);
-                refreshEntity.UserId = user.Id;
-                _db.RefreshTokens.Add(refreshEntity);
-                await _db.SaveChangesAsync();
-            }
-
-            return new AuthResponseDto
-            {
-                AccessToken = access,
-                RefreshToken = refreshEntity.Token,
-                AccessTokenExpiresAtUtc = accessExp,
-                RefreshTokenExpiresAtUtc = refreshEntity.Expires
+                Expires = expiresAtUtc,
+                Created = DateTime.UtcNow
             };
         }
     }

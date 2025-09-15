@@ -1,0 +1,28 @@
+<div class="dialog-wrapper">
+  <button mat-icon-button class="close-button" (click)="close()">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <div class="dialog-content">
+    <div class="poster-container">
+      <img [src]="item.posterUrl" [alt]="item.title" class="poster-image">
+    </div>
+    <div class="info-container">
+      <h1 mat-dialog-title>{{ item.title }}</h1>
+
+      <div class="meta-info">
+        <span>{{ item.releaseYear }}</span>
+        <span class="dot-separator">•</span>
+        <span>{{ item.itemType }}</span>
+        <span class="dot-separator">•</span>
+        <span class="rating"><mat-icon>star</mat-icon> {{ item.rating?.toFixed(1) }}</span>
+      </div>
+
+      <div class="genre-badges">
+        <span *ngFor="let genre of item.genres.split(', ')" class="genre-badge">{{ genre }}</span>
+      </div>
+
+      <p class="description">{{ item.description }}</p>
+    </div>
+  </div>
+</div>

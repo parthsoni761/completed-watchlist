@@ -1,75 +1,101 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ListWatch.DTOs;
+using ListWatch.Results;
 using ListWatch.Services;
-using ListWatch.DTOs;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ListWatch.Controllers
 {
     [ApiController]
-    [Route("api/WatchListItems")]
+    [Route("api/[controller]")]
     [Authorize]
     public class WatchListController : ControllerBase
     {
         private readonly IWatchListService _service;
+
         public WatchListController(IWatchListService service)
         {
             _service = service;
         }
 
-        [HttpGet("user/{userId}")]
-        public async Task<ActionResult<IEnumerable<WatchListItemDto>>> GetAllByUserIdAsync(
-            int userId,
-            [FromQuery] string? status,
-            [FromQuery] string? genre,
-            [FromQuery] string? type,
-            [FromQuery] bool? isFavorite,
-            [FromQuery] string? search,
-            [FromQuery] string? sortColumn,
-            [FromQuery] string? sortDirection)
+        private int GetCurrentUserId()
         {
-            var items = await _service.GetAllByUserIdAsync(userId, status, genre, type, isFavorite, search, sortColumn, sortDirection);
-            return Ok(items);
+            var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
+                throw new UnauthorizedAccessException("User ID claim not found in token.");
+            return userId;
         }
 
-        [HttpGet("{id}", Name = "GetWatchlistItemById")]
+        [HttpGet]
+        public async Task<ActionResult<PaginatedResult<WatchListItemDto>>> GetAllForCurrentUserAsync(
+            [FromQuery] string? status,
+            [FromQuery] string? type,
+            [FromQuery] string? genre,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            var userId = GetCurrentUserId();
+            var paginatedResult = await _service.GetAllByUserIdAsync(userId, status, type, genre, pageNumber, pageSize);
+            return Ok(paginatedResult);
+        }
+
+        // --- FIX: ADD A "Name" TO THE [HttpGet] ATTRIBUTE ---
+        [HttpGet("{id}", Name = "GetWatchListItemById")]
         public async Task<ActionResult<WatchListItemDto>> GetByIdAsync(int id)
         {
             var item = await _service.GetByIdAsync(id);
-            if (item == null) return NotFound();
-            return Ok(item);
-        }
-
-        // --- NEW ENDPOINT for toggling favorite ---
-        [HttpPatch("{id}/toggleFavorite")]
-        public async Task<IActionResult> ToggleFavorite(int id)
-        {
-            var success = await _service.ToggleFavoriteAsync(id);
-            if (!success) return NotFound();
-            return NoContent(); // Success, no content to return
+            return item == null ? NotFound() : Ok(item);
         }
 
         [HttpPost]
         public async Task<ActionResult<WatchListItemDto>> CreateAsync(CreateWatchListItemDto dto)
         {
-            var createdItem = await _service.CreateAsync(dto);
-            return Ok(createdItem);
+            var userId = GetCurrentUserId();
+            var result = await _service.CreateAsync(dto, userId);
+
+            if (!result.Succeeded)
+                return HandleServiceResult(result);
+
+            // --- FIX: CHANGE FROM CreatedAtAction TO CreatedAtRoute ---
+            return CreatedAtRoute("GetWatchListItemById", new { id = result.Data!.Id }, result.Data);
         }
 
-        [HttpPut("{id}")]
+        // (The rest of the file remains the same)
+        [HttpPatch("{id}/toggleFavorite")] // A PATCH request is semantically correct for a partial update.
+        public async Task<IActionResult> ToggleFavorite(int id)
+        {
+            var userId = GetCurrentUserId();
+            var result = await _service.ToggleFavoriteAsync(id, userId);
+
+            // For a successful toggle, a 204 No Content is the best response
+            // as we don't need to send the whole object back.
+            return result.Succeeded ? NoContent() : HandleServiceResult(result);
+        }
+        [HttpPatch("{id}")]
         public async Task<IActionResult> UpdateAsync(int id, UpdateWatchListItemDto dto)
         {
-            var updated = await _service.UpdateAsync(id, dto);
-            if (!updated) return NotFound();
-            return NoContent();
+            var userId = GetCurrentUserId();
+            var result = await _service.UpdateAsync(id, dto, userId);
+            return result.Succeeded ? NoContent() : HandleServiceResult(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
-            if (!deleted) return NotFound();
-            return NoContent();
+            var userId = GetCurrentUserId();
+            var result = await _service.DeleteAsync(id, userId);
+            return result.Succeeded ? NoContent() : HandleServiceResult(result);
+        }
+
+        private ActionResult HandleServiceResult(ServiceResult result)
+        {
+            return result.ResultType switch
+            {
+                ServiceResultType.NotFound => NotFound(result.ErrorMessage),
+                ServiceResultType.Conflict => Conflict(result.ErrorMessage),
+                _ => BadRequest(result.ErrorMessage)
+            };
         }
     }
 }

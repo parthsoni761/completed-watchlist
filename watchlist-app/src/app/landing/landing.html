@@ -1,0 +1,26 @@
+<div class="landing-container">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">Track Your Favorite Movies & Shows</h1>
+      <p class="hero-subtitle">
+        Discover, organize, and rate your entertainment journey. Never lose track of what to watch next.
+      </p>
+      <div class="hero-actions">
+        <button mat-flat-button color="primary" (click)="openAuthDialog('signup')" class="hero-button">Get Started Free</button>
+        <button mat-flat-button (click)="openAuthDialog('login')" class="hero-button">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <div class="content-section">
+    <app-content-carousel title="Popular Picks" [items]="popularMovies"></app-content-carousel>
+  </div>
+  <!-- Carousels Section -->
+  <div class="carousels-container" *ngIf="!isLoading">
+    <app-content-carousel *ngFor="let carousel of carousels"
+                          [title]="carousel.title"
+                          [items]="carousel.items"></app-content-carousel>
+  </div>
+</div>

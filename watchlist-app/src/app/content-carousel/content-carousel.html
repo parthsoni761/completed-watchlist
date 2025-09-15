@@ -1,0 +1,11 @@
+<section class="carousel-section">
+  <h2 class="carousel-title">{{ title }}</h2>
+  <div class="carousel-scroll-container">
+    <div class="carousel-content">
+      <div *ngFor="let item of items" class="carousel-item">
+        <app-item-card [item]="item" [showAddButton]="showAddButton"
+            (cardClick)="cardClick.emit(item)"></app-item-card>
+      </div>
+    </div>
+  </div>
+</section>

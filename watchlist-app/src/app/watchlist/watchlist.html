@@ -1,0 +1,134 @@
+<div class="watchlist-page-container">
+  <header class="watchlist-header">
+    <div>
+      <h1>My Watchlist</h1>
+      <p class="subtitle">Manage your movies and TV shows</p>
+    </div>
+    <!-- Replaced Add button with Export button -->
+    <button mat-flat-button (click)="exportToCsv()" [disabled]="isLoading || watchlistItems.length === 0">
+      <mat-icon>file_download</mat-icon>
+      <span>Export as CSV</span>
+    </button>
+  </header>
+
+  <!-- Filters Card -->
+  <mat-card class="filters-card">
+    <div class="filter-controls" >
+      <mat-form-field appearance="outline">
+        <mat-label  style="color:white;">All Types</mat-label>
+        <mat-select  style="color:white;" [(ngModel)]="filters.type" (selectionChange)="onFilterChange()">
+          <mat-option value="">All Types</mat-option>
+          <mat-option value="movie">Movies</mat-option>
+          <mat-option value="tv">TV Shows</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label style="color:white;">All Statuses</mat-label>
+        <mat-select  style="color:white;" [(ngModel)]="filters.status" (selectionChange)="onFilterChange()">
+          <mat-option  style="color:white;" value="">All Statuses</mat-option>
+          <mat-option value="Completed">Completed</mat-option>
+          <mat-option value="Watching">Watching</mat-option>
+          <mat-option value="To Watch">Plan to Watch</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button mat-icon-button (click)="viewMode = 'grid'" [class.active]="viewMode === 'grid'">
+        <mat-icon>grid_view</mat-icon>
+      </button>
+      <button mat-icon-button (click)="viewMode = 'table'" [class.active]="viewMode === 'table'">
+        <mat-icon>view_list</mat-icon>
+      </button>
+    </div>
+  </mat-card>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  <!-- Main Content Area -->
+  <div *ngIf="!isLoading">
+    <!-- Grid View -->
+    <div class="grid-view" *ngIf="viewMode === 'grid'">
+      <app-item-card *ngFor="let item of watchlistItems; trackBy: trackById" [item]="item"></app-item-card>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-container" *ngIf="viewMode === 'table'">
+      <table mat-table [dataSource]="watchlistItems">
+
+        <!-- Column Definitions -->
+        <ng-container matColumnDef="posterUrl">
+          <th mat-header-cell *matHeaderCellDef> Poster </th>
+          <td mat-cell *matCellDef="let item"><img [src]="item.posterUrl" class="table-poster" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef> Title </th>
+          <td mat-cell *matCellDef="let item"> {{item.title}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="itemType">
+          <th mat-header-cell *matHeaderCellDef> Type </th>
+          <td mat-cell *matCellDef="let item"><span class="type-badge">{{item.itemType}}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="genres">
+          <th mat-header-cell *matHeaderCellDef> Genre </th>
+          <td mat-cell *matCellDef="let item"><span class="genre-badge">{{item.genres}}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="releaseYear">
+          <th mat-header-cell *matHeaderCellDef> Year </th>
+          <td mat-cell *matCellDef="let item" class="muted-text"> {{item.releaseYear}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="userRating">
+          <th mat-header-cell *matHeaderCellDef> Your Rating </th>
+          <td mat-cell *matCellDef="let item"> {{item.userRating || 'N/A'}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef> Status </th>
+          <td mat-cell *matCellDef="let item"><span class="status-badge" [ngClass]="item.status | lowercase">{{item.status}}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef> ACTIONS </th>
+          <td mat-cell *matCellDef="let item">
+            <button mat-icon-button [matMenuTriggerFor]="actionsMenu">
+              <mat-icon>more_horiz</mat-icon>
+            </button>
+            <mat-menu #actionsMenu="matMenu">
+              <button mat-menu-item (click)="openEditDialog(item)">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </button>
+              <button mat-menu-item (click)="onDeleteItem(item)">
+                <mat-icon>delete_outline</mat-icon>
+                <span>Delete</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <div *ngIf="watchlistItems.length === 0" class="no-items-message">
+      <mat-icon>movie_filter</mat-icon>
+      <h2>Your Watchlist is Empty</h2>
+    </div>
+
+    <mat-paginator *ngIf="totalItems > 0"
+                   [length]="totalItems"
+                   [pageSize]="pageSize"
+                   [pageSizeOptions]="[12, 24, 48]"
+                   (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+</div>

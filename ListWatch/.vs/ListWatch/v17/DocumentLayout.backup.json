@@ -1,9 +1,18 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "D:\\training-mvc\\Assessment\\ListWatch\\",
+  "WorkspaceRootPath": "D:\\WatchlistRebuild\\Assessment1\\ListWatch\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{3D5959C6-598A-4819-AA3B-A47237C94CBF}|..\\TestProject1\\TestProject1.csproj|d:\\training-mvc\\assessment\\testproject1\\authcontrollertests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{8C69EB06-A0E6-596C-D04E-15DD141C19F7}|..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\WatchlistFrontend.esproj|d:\\frontendmodification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8C69EB06-A0E6-596C-D04E-15DD141C19F7}|..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\WatchlistFrontend.esproj|d:\\frontendmodification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8C69EB06-A0E6-596C-D04E-15DD141C19F7}|..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\WatchlistFrontend.esproj|d:\\frontendmodification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8C69EB06-A0E6-596C-D04E-15DD141C19F7}|..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\WatchlistFrontend.esproj|d:\\frontendmodification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
     }
   ],
   "DocumentGroupContainers": [
@@ -13,8 +22,12 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 6,
+          "SelectedChildIndex": 9,
           "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
@@ -36,20 +49,55 @@
               "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "watchlist-dialog.html",
+              "DocumentMoniker": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.html",
+              "RelativeDocumentMoniker": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.html",
+              "ToolTip": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.html",
+              "RelativeToolTip": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAA6AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2025-09-15T06:49:32.551Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "watchlist-dialog.css",
+              "DocumentMoniker": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.css",
+              "RelativeDocumentMoniker": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.css",
+              "ToolTip": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.css",
+              "RelativeToolTip": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\watchlist-dialog\\watchlist-dialog.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-09-15T06:49:29.354Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "navbar.css",
+              "DocumentMoniker": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.css",
+              "RelativeDocumentMoniker": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.css",
+              "ToolTip": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.css",
+              "RelativeToolTip": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.css",
+              "ViewState": "AgIAAKUAAAAAAAAAAAAAALYAAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-09-15T06:46:57.978Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "AuthControllerTests.cs",
-              "DocumentMoniker": "D:\\training-mvc\\Assessment\\TestProject1\\AuthControllerTests.cs",
-              "RelativeDocumentMoniker": "..\\TestProject1\\AuthControllerTests.cs",
-              "ToolTip": "D:\\training-mvc\\Assessment\\TestProject1\\AuthControllerTests.cs",
-              "RelativeToolTip": "..\\TestProject1\\AuthControllerTests.cs",
-              "ViewState": "AgIAALkAAAAAAAAAAAA9wNsAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-09-05T06:05:09.441Z",
+              "Title": "navbar.html",
+              "DocumentMoniker": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.html",
+              "RelativeDocumentMoniker": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.html",
+              "ToolTip": "D:\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.html",
+              "RelativeToolTip": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\src\\app\\navbar\\navbar.html",
+              "ViewState": "AgIAAFQAAAAAAAAAAAAAAEEAAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2025-09-15T06:46:44.838Z",
               "EditorCaption": ""
             }
           ]

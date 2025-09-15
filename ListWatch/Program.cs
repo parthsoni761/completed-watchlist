@@ -1,9 +1,12 @@
-using System.Text;
 using ListWatch.Data;
 using ListWatch.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models; // Add this using statement for Swagger security definitions
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 
 namespace ListWatch
 {
@@ -13,22 +16,43 @@ namespace ListWatch
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add controllers
+            // --- Service Configuration ---
+
             builder.Services.AddControllers();
-
-            // AutoMapper
             builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // Custom services
             builder.Services.AddScoped<IWatchListService, WatchListService>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IPasswordService, PasswordService>();
-            builder.Services.AddHttpClient();
-            builder.Services.AddScoped<IExternalApiService, ExternalApiService>();
+            builder.Services.AddScoped<ITmdbService, TmdbService>();
 
+            builder.Services.AddHttpClient("TMDb")
+                .ConfigurePrimaryHttpMessageHandler(() =>
+                {
+                    return new SocketsHttpHandler
+                    {
+                        ConnectCallback = async (context, cancellationToken) =>
+                        {
+                            var hostAddresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken);
+                            var ipv4Address = hostAddresses.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 
-            // JWT Authentication
+                            if (ipv4Address == null)
+                            {
+                                // Fallback if no IPv4 address is found
+                                throw new HttpRequestException($"Could not resolve an IPv4 address for host {context.DnsEndPoint.Host}");
+                            }
+
+                            var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
+                            await socket.ConnectAsync(ipv4Address, context.DnsEndPoint.Port, cancellationToken);
+                            return new NetworkStream(socket, true);
+                        }
+                    };
+                });
+            // --- Authentication and Authorization Setup ---
+
             var jwtKey = builder.Configuration["Jwt:Key"]!;
             var jwtIssuer = builder.Configuration["Jwt:Issuer"];
             var jwtAudience = builder.Configuration["Jwt:Audience"];
@@ -51,52 +75,43 @@ namespace ListWatch
 
             builder.Services.AddAuthorization();
 
-            // EF Core DbContext
-            builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-            // CORS
-            //builder.Services.AddCors(options =>
-            //{
-            //    options.AddPolicy("AllowAll", policy =>
-            //        policy.AllowAnyOrigin()
-            //              .AllowAnyMethod()
-            //              .AllowAnyHeader());
-            //});
-            var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+            // --- Other Configurations ---
 
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy(name: MyAllowSpecificOrigins,
-                                  policy =>
-                                  {
-                                      policy.WithOrigins("http://localhost:4200")
-                                            .AllowAnyHeader()
-                                            .AllowAnyMethod();
-                                  });
+                options.AddPolicy("AllowSpecificOrigin", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200") // Replace with your client app's URL
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
             });
-            // Swagger
+
             builder.Services.AddEndpointsApiExplorer();
+
+            // --- NEW: Enhanced Swagger Configuration ---
             builder.Services.AddSwaggerGen(options =>
             {
-                // Enable JWT auth in Swagger UI
-                options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                // Add a security definition for JWT Bearer tokens
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Name = "Authorization",
-                    Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+                    Type = SecuritySchemeType.Http,
                     Scheme = "Bearer",
                     BearerFormat = "JWT",
-                    In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+                    In = ParameterLocation.Header,
                     Description = "Enter 'Bearer {token}'"
                 });
-                options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+
+                // Add a security requirement to enforce JWT token usage on endpoints
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     {
-                        new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                        new OpenApiSecurityScheme
                         {
-                            Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                            Reference = new OpenApiReference
                             {
-                                Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                                Type = ReferenceType.SecurityScheme,
                                 Id = "Bearer"
                             }
                         },
@@ -107,24 +122,28 @@ namespace ListWatch
 
             var app = builder.Build();
 
-            // Middleware pipeline
+            // --- HTTP Request Pipeline ---
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
+
+                // --- NEW: Swagger UI Endpoint Configuration ---
                 app.UseSwaggerUI(c =>
                 {
+                    // This tells the UI where to find the generated swagger.json file
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "ListWatch API V1");
+
+                    // This makes the Swagger UI available at the root of the application (e.g., https://localhost:xxxx/)
+                    // which is very convenient for development.
                     c.RoutePrefix = string.Empty;
                 });
             }
 
             app.UseHttpsRedirection();
-
-
-            app.UseCors(MyAllowSpecificOrigins);
-            app.UseAuthentication(); // MUST come before UseAuthorization
+            app.UseCors("AllowSpecificOrigin");
+            app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapControllers();
 
             app.Run();

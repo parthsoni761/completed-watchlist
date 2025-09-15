@@ -22,6 +22,59 @@ namespace ListWatch.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ListWatch.Models.Movie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Genres")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ItemType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PosterUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Rating")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("ReleaseYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("TmdId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TotalEpisodes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrailerUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TmdId", "ItemType")
+                        .IsUnique();
+
+                    b.ToTable("Movies");
+                });
+
             modelBuilder.Entity("ListWatch.Models.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -71,13 +124,11 @@ namespace ListWatch.Migrations
 
                     b.Property<string>("FName")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LName")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -107,23 +158,13 @@ namespace ListWatch.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Genre")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int?>("CompletedEpisodes")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsFavorite")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ItemType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ReleaseYear")
+                    b.Property<int>("MovieId")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -131,46 +172,19 @@ namespace ListWatch.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UserRating")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("WatchListItems");
-                });
-
-            modelBuilder.Entity("ListWatch.Models.WatchProgress", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CompletedEpisodes")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0);
-
-                    b.Property<int>("TotalEpisodes")
-                        .HasColumnType("int");
-
-                    b.Property<int>("WatchListItemId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("WatchListItemId")
-                        .IsUnique();
-
-                    b.ToTable("WatchProgress");
                 });
 
             modelBuilder.Entity("ListWatch.Models.RefreshToken", b =>
@@ -186,23 +200,25 @@ namespace ListWatch.Migrations
 
             modelBuilder.Entity("ListWatch.Models.WatchListItems", b =>
                 {
+                    b.HasOne("ListWatch.Models.Movie", "Movie")
+                        .WithMany("WatchListItems")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ListWatch.Models.User", "User")
                         .WithMany("WatchListItems")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Movie");
+
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ListWatch.Models.WatchProgress", b =>
+            modelBuilder.Entity("ListWatch.Models.Movie", b =>
                 {
-                    b.HasOne("ListWatch.Models.WatchListItems", "WatchListItems")
-                        .WithOne("WatchProgress")
-                        .HasForeignKey("ListWatch.Models.WatchProgress", "WatchListItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("WatchListItems");
                 });
 
@@ -211,12 +227,6 @@ namespace ListWatch.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("WatchListItems");
-                });
-
-            modelBuilder.Entity("ListWatch.Models.WatchListItems", b =>
-                {
-                    b.Navigation("WatchProgress")
-                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

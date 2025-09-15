@@ -1,7 +1,8 @@
 ﻿using AutoMapper;
-using ListWatch.DTOs;
 using ListWatch.Data;
+using ListWatch.DTOs;
 using ListWatch.Models;
+using ListWatch.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace ListWatch.Services
@@ -10,113 +11,144 @@ namespace ListWatch.Services
     {
         private readonly AppDbContext _db;
         private readonly IMapper _mapper;
-        public WatchListService(AppDbContext db, IMapper mapper)
+        private readonly ITmdbService _tmdbService;
+        private readonly ILogger<WatchListService> _logger;
+
+        public WatchListService(AppDbContext db, IMapper mapper, ITmdbService tmdbService, ILogger<WatchListService> logger)
         {
             _db = db;
             _mapper = mapper;
+            _tmdbService = tmdbService;
+            _logger = logger;
         }
 
-        public async Task<IEnumerable<WatchListItemDto>> GetAllByUserIdAsync(
-            int userId,
-            string? status = null,
-            string? genre = null,
-            string? type = null,
-            bool? isFavorite = null,
-            string? search = null,
-            string? sortColumn = null,
-            string? sortDirection = null)
+        public async Task<ServiceResult<WatchListItemDto>> CreateAsync(CreateWatchListItemDto dto, int userId)
         {
-            var query = _db.WatchListItems.AsQueryable()
-                .Include(w => w.WatchProgress)
-                .Where(w => w.UserId == userId);
+            // Step 1: Check if the movie already exists in our central "Movies" table.
+            var movie = await _db.Movies.FirstOrDefaultAsync(m => m.TmdId == dto.TmdId && m.ItemType == dto.ItemType);
 
-            // Filtering
-            if (!string.IsNullOrEmpty(status)) query = query.Where(i => i.Status == status);
-            if (!string.IsNullOrEmpty(genre)) query = query.Where(i => i.Genre == genre);
-            if (!string.IsNullOrEmpty(type)) query = query.Where(i => i.ItemType == type);
-            if (isFavorite.HasValue) query = query.Where(i => i.IsFavorite == isFavorite.Value);
-            if (!string.IsNullOrEmpty(search)) query = query.Where(i => i.Title.Contains(search));
-
-            // Server-side sorting logic
-            if (!string.IsNullOrEmpty(sortColumn))
+            // Step 2: If not, fetch it from TMDb and save it to our database.
+            if (movie == null)
             {
-                bool isAscending = sortDirection?.ToLower() == "asc";
-
-                query = sortColumn.ToLower() switch
+                var movieDetailsDto = await _tmdbService.GetByIdAsync(dto.TmdId, dto.ItemType);
+                if (movieDetailsDto == null)
                 {
-                    "title" => isAscending ? query.OrderBy(i => i.Title) : query.OrderByDescending(i => i.Title),
-                    "releaseyear" => isAscending ? query.OrderBy(i => i.ReleaseYear) : query.OrderByDescending(i => i.ReleaseYear),
-                    "rating" => isAscending ? query.OrderBy(i => i.Rating) : query.OrderByDescending(i => i.Rating),
-                    _ => query.OrderBy(i => i.Id)
-                };
-            }
-            else
-            {
-                query = query.OrderByDescending(i => i.Rating); // Default sort
+                    _logger.LogWarning("Could not find movie with TMDb ID {TmdId}", dto.TmdId);
+                    return ServiceResult<WatchListItemDto>.NotFound("Movie not found in the external database.");
+                }
+                movie = _mapper.Map<Movie>(movieDetailsDto);
+                _db.Movies.Add(movie);
+                await _db.SaveChangesAsync();
             }
 
-            var items = await query.ToListAsync();
-            return _mapper.Map<IEnumerable<WatchListItemDto>>(items);
-        }
+            // Step 3: Check if the user already has this specific movie on their list.
+            if (await _db.WatchListItems.AnyAsync(w => w.MovieId == movie.Id && w.UserId == userId))
+                return ServiceResult<WatchListItemDto>.Conflict("Item is already in the watchlist.");
 
-        public async Task<WatchListItemDto?> GetByIdAsync(int id)
-        {
-            var item = await _db.WatchListItems.Include(w => w.WatchProgress).FirstOrDefaultAsync(w => w.Id == id);
-            return item == null ? null : _mapper.Map<WatchListItemDto>(item);
-        }
-
-        // --- NEW METHOD for toggling IsFavorite ---
-        public async Task<bool> ToggleFavoriteAsync(int id)
-        {
-            var item = await _db.WatchListItems.FindAsync(id);
-            if (item == null) return false;
-
-            item.IsFavorite = !item.IsFavorite; // Flip the boolean
+            // Step 4: Create and save the new watchlist item.
+            var newWatchlistItem = new WatchListItems { UserId = userId, MovieId = movie.Id };
+            _db.WatchListItems.Add(newWatchlistItem);
             await _db.SaveChangesAsync();
-            return true;
+
+            newWatchlistItem.Movie = movie;
+            return ServiceResult<WatchListItemDto>.Success(_mapper.Map<WatchListItemDto>(newWatchlistItem));
         }
 
-        // Create, Update, and Delete methods remain the same as before
-        public async Task<WatchListItemDto> CreateAsync(CreateWatchListItemDto dto)
+        public async Task<PaginatedResult<WatchListItemDto>> GetAllByUserIdAsync(
+    int userId, string? status, string? type, string? genre, int pageNumber, int pageSize)
         {
-            var item = _mapper.Map<WatchListItems>(dto);
-            if (dto.ItemType?.Equals("TV Show", StringComparison.OrdinalIgnoreCase) == true)
+            var query = _db.WatchListItems
+                .Include(w => w.Movie)
+                .Where(w => w.UserId == userId)
+                .AsQueryable();
+
+            // --- Apply Filters ---
+            if (!string.IsNullOrWhiteSpace(status))
             {
-                item.WatchProgress = new WatchProgress { CompletedEpisodes = dto.CompletedEpisodes ?? 0, TotalEpisodes = dto.TotalEpisodes ?? 0 };
+                query = query.Where(i => i.Status == status);
             }
-            _db.WatchListItems.Add(item);
-            await _db.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(type))
+            {
+                query = query.Where(i => i.Movie.ItemType == type);
+            }
+
+            // For genres, which are comma-separated, we use a 'Contains' search.
+            if (!string.IsNullOrWhiteSpace(genre))
+            {
+                query = query.Where(i => i.Movie.Genres.Contains(genre));
+            }
+
+            // Get the total count of items that match the filters *before* pagination.
+            var totalCount = await query.CountAsync();
+
+            // Apply Sorting (default sort for now, can be expanded later)
+            query = query.OrderByDescending(i => i.Id);
+
+            // Apply Pagination
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var mappedItems = _mapper.Map<List<WatchListItemDto>>(items);
+
+            return new PaginatedResult<WatchListItemDto>(mappedItems, totalCount, pageNumber, pageSize);
+        }
+
+        public async Task<WatchListItemDto?> GetByIdAsync(int watchListItemId)
+        {
+            var item = await _db.WatchListItems
+                .Include(w => w.Movie)
+                .FirstOrDefaultAsync(w => w.Id == watchListItemId);
             return _mapper.Map<WatchListItemDto>(item);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateWatchListItemDto dto)
+        public async Task<ServiceResult> UpdateAsync(int watchListItemId, UpdateWatchListItemDto dto, int userId)
         {
-            var item = await _db.WatchListItems.Include(w => w.WatchProgress).FirstOrDefaultAsync(w => w.Id == id);
-            if (item == null) return false;
-            _mapper.Map(dto, item);
-            bool isTvShow = dto.ItemType?.Equals("TV Show", StringComparison.OrdinalIgnoreCase) == true;
-            if (isTvShow)
-            {
-                if (item.WatchProgress == null) item.WatchProgress = new WatchProgress();
-                item.WatchProgress.CompletedEpisodes = dto.CompletedEpisodes ?? 0;
-                item.WatchProgress.TotalEpisodes = dto.TotalEpisodes ?? 0;
-            }
-            else if (item.WatchProgress != null)
-            {
-                _db.WatchProgress.Remove(item.WatchProgress);
-            }
-            await _db.SaveChangesAsync();
-            return true;
-        }
+            var item = await _db.WatchListItems.FirstOrDefaultAsync(w => w.Id == watchListItemId);
 
-        public async Task<bool> DeleteAsync(int id)
+            if (item == null) return ServiceResult.NotFound("Watchlist item not found.");
+            if (item.UserId != userId) return ServiceResult.Failure("You are not authorized to update this item.");
+
+            // Map the updatable fields
+            if (dto.Status != null) item.Status = dto.Status;
+            if (dto.IsFavorite.HasValue) item.IsFavorite = dto.IsFavorite.Value;
+            if (dto.UserRating.HasValue) item.UserRating = dto.UserRating.Value;
+            if (dto.CompletedEpisodes.HasValue) item.CompletedEpisodes = dto.CompletedEpisodes.Value;
+
+            await _db.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
+        public async Task<ServiceResult> ToggleFavoriteAsync(int watchListItemId, int userId)
         {
-            var item = await _db.WatchListItems.Include(i => i.WatchProgress).FirstOrDefaultAsync(i => i.Id == id);
-            if (item == null) return false;
-            if (item.WatchProgress != null) _db.WatchProgress.Remove(item.WatchProgress);
+            // Step 1: Find the specific watchlist item.
+            var item = await _db.WatchListItems.FirstOrDefaultAsync(w => w.Id == watchListItemId);
+
+            // Step 2: Perform checks.
+            if (item == null)
+                return ServiceResult.NotFound("Watchlist item not found.");
+
+            if (item.UserId != userId)
+                return ServiceResult.Failure("You are not authorized to modify this item.", ServiceResultType.Error);
+
+            // Step 3: Perform the action - flip the boolean value.
+            item.IsFavorite = !item.IsFavorite;
+
+            // Step 4: Save the change to the database.
+            await _db.SaveChangesAsync();
+
+            return ServiceResult.Success();
+        }
+        public async Task<ServiceResult> DeleteAsync(int watchListItemId, int userId)
+        {
+            var item = await _db.WatchListItems.FirstOrDefaultAsync(i => i.Id == watchListItemId);
+            if (item == null) return ServiceResult.NotFound();
+            if (item.UserId != userId) return ServiceResult.Failure("You are not authorized to delete this item.");
+
             _db.WatchListItems.Remove(item);
             await _db.SaveChangesAsync();
-            return true;
+            return ServiceResult.Success();
         }
     }
 }

@@ -95,44 +95,12 @@
   },
   {
     "ContainingType": "ListWatch.Controllers.DashboardController",
-    "Method": "GetPopular",
-    "RelativePath": "api/Dashboard/popular",
+    "Method": "GetSummary",
+    "RelativePath": "api/Dashboard/summary",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
     "Parameters": [],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "ListWatch.Controllers.DashboardController",
-    "Method": "Search",
-    "RelativePath": "api/Dashboard/search",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "query",
-        "Type": "System.String",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "ListWatch.Controllers.DashboardController",
-    "Method": "GetSummary",
-    "RelativePath": "api/Dashboard/summary/{userId}",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "userId",
-        "Type": "System.Int32",
-        "IsRequired": true
-      }
-    ],
     "ReturnTypes": [
       {
         "Type": "ListWatch.DTOs.DashboardDto",
@@ -146,9 +114,127 @@
     ]
   },
   {
+    "ContainingType": "ListWatch.Controllers.MoviesController",
+    "Method": "Discover",
+    "RelativePath": "api/Movies/discover",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "type",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "list",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "genre",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.IEnumerable\u00601[[ListWatch.DTOs.MovieDto, ListWatch, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "ListWatch.Controllers.MoviesController",
+    "Method": "GetPopular",
+    "RelativePath": "api/Movies/popular",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ListWatch.Controllers.MoviesController",
+    "Method": "Search",
+    "RelativePath": "api/Movies/search",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "query",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.IEnumerable\u00601[[ListWatch.DTOs.MovieSearchResultDto, ListWatch, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "ListWatch.Controllers.WatchListController",
+    "Method": "GetAllForCurrentUserAsync",
+    "RelativePath": "api/WatchList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "type",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "genre",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageNumber",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "ListWatch.DTOs.PaginatedResult\u00601[[ListWatch.DTOs.WatchListItemDto, ListWatch, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "ListWatch.Controllers.WatchListController",
     "Method": "CreateAsync",
-    "RelativePath": "api/WatchListItems",
+    "RelativePath": "api/WatchList",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -174,7 +260,7 @@
   {
     "ContainingType": "ListWatch.Controllers.WatchListController",
     "Method": "GetByIdAsync",
-    "RelativePath": "api/WatchListItems/{id}",
+    "RelativePath": "api/WatchList/{id}",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -196,13 +282,13 @@
         "StatusCode": 200
       }
     ],
-    "EndpointName": "GetWatchlistItemById"
+    "EndpointName": "GetWatchListItemById"
   },
   {
     "ContainingType": "ListWatch.Controllers.WatchListController",
     "Method": "UpdateAsync",
-    "RelativePath": "api/WatchListItems/{id}",
-    "HttpMethod": "PUT",
+    "RelativePath": "api/WatchList/{id}",
+    "HttpMethod": "PATCH",
     "IsController": true,
     "Order": 0,
     "Parameters": [
@@ -222,7 +308,7 @@
   {
     "ContainingType": "ListWatch.Controllers.WatchListController",
     "Method": "DeleteAsync",
-    "RelativePath": "api/WatchListItems/{id}",
+    "RelativePath": "api/WatchList/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
     "Order": 0,
@@ -238,7 +324,7 @@
   {
     "ContainingType": "ListWatch.Controllers.WatchListController",
     "Method": "ToggleFavorite",
-    "RelativePath": "api/WatchListItems/{id}/toggleFavorite",
+    "RelativePath": "api/WatchList/{id}/toggleFavorite",
     "HttpMethod": "PATCH",
     "IsController": true,
     "Order": 0,
@@ -250,66 +336,5 @@
       }
     ],
     "ReturnTypes": []
-  },
-  {
-    "ContainingType": "ListWatch.Controllers.WatchListController",
-    "Method": "GetAllByUserIdAsync",
-    "RelativePath": "api/WatchListItems/user/{userId}",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "userId",
-        "Type": "System.Int32",
-        "IsRequired": true
-      },
-      {
-        "Name": "status",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "genre",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "type",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "isFavorite",
-        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "search",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "sortColumn",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "sortDirection",
-        "Type": "System.String",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Collections.Generic.IEnumerable\u00601[[ListWatch.DTOs.WatchListItemDto, ListWatch, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
   }
 ]

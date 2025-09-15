@@ -1,0 +1,79 @@
+.dialog-wrapper {
+  position: relative;
+  padding: 32px;
+}
+
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.dialog-content {
+  display: flex;
+  gap: 32px;
+}
+
+.poster-container {
+  flex-shrink: 0;
+  width: 200px;
+}
+
+.poster-image {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.info-container {
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+}
+
+.meta-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  margin-bottom: 16px;
+  text-transform: capitalize;
+}
+
+  .meta-info .rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+    .meta-info .rating mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #ffc107;
+    }
+
+.genre-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.genre-badge {
+  background-color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.8em;
+}
+
+.description {
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}

@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  background-color: #121212;
+}
+
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px;
+  background: linear-gradient(rgba(18, 18, 18, 0.8), #121212), url('/assets/background.jpg') no-repeat center center;
+  background-size: cover;
+  color: #fff;
+}
+
+.hero-title {
+  font-size: 3.5em;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.hero-subtitle {
+  font-size: 1.25em;
+  max-width: 600px;
+  margin: 0 auto 32px auto;
+  color: #e0e0e0;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.hero-button {
+  padding: 12px 24px;
+  font-size: 1em;
+}
+
+.content-section {
+  padding: 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}

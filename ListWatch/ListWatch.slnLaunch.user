@@ -7,7 +7,7 @@
         "Action": "Start"
       },
       {
-        "Path": "..\\WatchlistFrontend\\WatchlistFrontend.esproj",
+        "Path": "..\\..\\..\\frontendModification\\watchlist-pro\\watchlist-app\\WatchlistFrontend.esproj",
         "Action": "Start"
       }
     ]

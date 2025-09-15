@@ -1,23 +1,21 @@
 ﻿using ListWatch.DTOs;
-
+using ListWatch.Results;
 namespace ListWatch.Services
 {
     public interface IWatchListService
     {
-        Task<IEnumerable<WatchListItemDto>> GetAllByUserIdAsync(
+        Task<PaginatedResult<WatchListItemDto>> GetAllByUserIdAsync(
             int userId,
-            string? status = null,
-            string? genre = null,
-            string? type = null,
-            bool? isFavorite = null,
-            string? search = null,
-            string? sortColumn = null,
-            string? sortDirection = null);
+            string? status,
+            string? type,
+            string? genre,
+            int pageNumber,
+            int pageSize); 
+        Task<WatchListItemDto?> GetByIdAsync(int watchListItemId);
 
-        Task<WatchListItemDto?> GetByIdAsync(int id);
-        Task<WatchListItemDto> CreateAsync(CreateWatchListItemDto dto);
-        Task<bool> UpdateAsync(int id, UpdateWatchListItemDto dto);
-        Task<bool> DeleteAsync(int id);
-        Task<bool> ToggleFavoriteAsync(int id); // New method for favorite toggle
+        Task<ServiceResult<WatchListItemDto>> CreateAsync(CreateWatchListItemDto dto, int userId);
+        Task<ServiceResult> UpdateAsync(int watchListItemId, UpdateWatchListItemDto dto, int userId);
+        Task<ServiceResult> DeleteAsync(int watchListItemId, int userId);
+        Task<ServiceResult> ToggleFavoriteAsync(int watchListItemId, int userId);
     }
 }

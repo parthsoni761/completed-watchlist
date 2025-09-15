@@ -1,0 +1,244 @@
+/*
+.navbar-toolbar {
+  background-color: #121212;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.navbar-brand {
+  font-size: 1.5em;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+  .nav-links a {
+    font-weight: 500;
+    background-color:#2c2c2c;
+  }
+
+  .nav-links .active-link {
+    background-color: rgba(255, 255, 255, 1);
+  }
+
+.search-container {
+  flex: 1;
+  max-width: 500px;
+  margin: 0 24px;
+}
+
+.search-field .mat-mdc-form-field-flex {
+  background-color: #2a2a2a !important;
+  border-radius: 50px !important;
+}
+
+.search-field input, .search-field mat-icon {
+  color: #e0e0e0 !important;
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.search-results-menu {
+  max-width: 500px !important;
+}
+
+.search-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+*/
+
+
+/*
+
+.navbar-toolbar {
+  background-color: var(--card);
+  color: var(--foreground);
+  height: 64px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar-brand {
+  font-size: 1.5em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-button {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease-in-out;
+}
+
+  .nav-button:hover {
+    color: var(--foreground);
+    background-color: var(--accent);
+  }
+
+  .nav-button.active-link {
+    color: var(--primary-foreground);
+    background-color: var(--primary);
+  }
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--accent);
+  align-items:center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+  height:inherit;
+}
+
+  .search-container:focus-within {
+    border-color: var(--primary);
+  }
+
+  .search-container input {
+    background: transparent;
+    border: none;
+    outline: none;
+    height: inherit;
+    width: inherit;
+    color: var(--foreground);
+  }
+
+  .search-container mat-icon {
+    color: var(--muted-foreground);
+  }
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-menu-button {
+  color: var(--muted-foreground);
+}
+
+  .user-menu-button mat-icon {
+    font-size: 20px;
+  }
+*/
+
+
+
+
+.navbar-toolbar {
+  background-color: var(--card);
+  color: var(--foreground);
+  height: 64px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+}
+
+.navbar-brand {
+  font-size: 1.5em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  color:white;
+}
+
+.nav-button {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease-in-out;
+}
+
+  .nav-button:hover {
+    color: var(--foreground);
+    background-color: var(--accent);
+  }
+
+  .nav-button.active-link {
+    color: var(--primary-foreground);
+    background-color: var(--primary);
+  }
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--accent);
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+
+  .search-container:focus-within {
+    border-color: var(--primary);
+  }
+
+  .search-container input {
+    background: transparent;
+    border: none;
+    outline: none;
+    height: 40px;
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  .search-container mat-icon {
+    color: var(--muted-foreground);
+  }
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-menu-button {
+  color: var(--muted-foreground);
+}
+
+  .user-menu-button mat-icon {
+    font-size: 20px;
+  }
